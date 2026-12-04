@@ -101,15 +101,6 @@ select option{color:var(--ink)}
 .buchung-hinzufuegen{display:flex;justify-content:center;gap:7px;align-items:center}
 .buchung-hinzufuegen span{font-size:.92rem}
 .satz fieldset{min-width:0}
-.t-konto{margin:10px 0 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.t-kopf{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:9px 13px;border-bottom:2px solid #45606b;background:var(--soft)}
-.t-kopf span:last-child{text-align:right}
-.t-spalten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.t-seite{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:10px}
-.t-seite+.t-seite{border-left:2px solid #45606b}
-.t-seite .buchungszeile+.buchungszeile{margin-top:8px}
-.t-ab{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.t-summe{padding-top:7px;border-top:2px solid #45606b}
 .antwort-grid button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px}
 .buchstabe{flex:none;border:1px solid currentColor;border-radius:6px;min-width:1.65rem;display:inline-grid;place-items:center}
 .oral-auswahl{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -134,13 +125,6 @@ select option{color:var(--ink)}
 .fall-motiv img{width:100%;border-radius:9px;border:1px solid var(--line);aspect-ratio:4/3;object-fit:cover}
 .fuhrpark-motiv{align-items:center}
 .fuhrpark-motiv img{border:0;border-radius:0;aspect-ratio:auto;object-fit:contain}
-.vorbuchungen{margin:0;padding-left:1.25em;overflow-wrap:anywhere}
-.t-kopf .t-soll,.t-spalten > .t-seite:first-child .t-summe label > span{color:#19613d;font-weight:750}
-.t-kopf .t-haben,.t-spalten > .t-seite:last-child .t-summe label > span{color:#912f37;font-weight:750}
-.t-buchung{margin-bottom:5px}
-.t-entfernen{display:block;margin-left:auto;font-size:1.2rem;padding:0 10px;min-height:32px}
-.t-buchung .buchungszeile{margin-bottom:4px}
-.t-plus{min-height:38px;padding:3px}
 .buchungsgruppe .satz{align-items:end;gap:6px}
 .buchungsgruppe .satz fieldset{padding:0 8px 8px}
 .buchungsgruppe .satz .an{padding:0;height:48px;display:grid;place-items:center;margin-bottom:16px}
@@ -212,7 +196,6 @@ const daten = {
   ],
   "fuhrparkText": "Der Lieferwagen wird nach Ablauf der Nutzungsdauer weiter genutzt.",
   "aufgabe3a": "Bilde zum 31.12.2026 (letztes Nutzungsjahr) die Buchungssätze für die Abschreibung und den Abschluss beider Konten.",
-  "aufgabe3b": "Buche die Vorgänge aus 3a in den T-Konten. Gib die Kontensummen an.",
   "quiz": [
     {
       "situation": "NIVO hat drei Büro-Rollcontainer für je 380,00 € netto gekauft und auf 0890 GWG gebucht.",
@@ -265,11 +248,11 @@ const daten = {
     ]
   ],
   "grenzen": [
-    14,
     12,
-    10,
-    7.5,
-    4,
+    10.5,
+    8.5,
+    6.5,
+    3.5,
     0
   ]
 };
@@ -280,33 +263,27 @@ const containerBild = "data:image/webp;base64,UklGRiwzAABXRUJQVlA4ICAzAACQ9QCdAS
 const nummer = ["1", "2", "3", "4", "5", "6"];
 const titel = ["Richtig oder falsch", "Erstes Nutzungsjahr", "Letztes Nutzungsjahr", "Abschreibung im Kurzcheck", "GWG nach Beleg", "Erinnerungswert und SBK"];
 const typen = ["Theorie", "Rechnen", "Buchung", "Zuordnen", "Buchung", "Theorie"];
-const max = [2, 3, 5, daten.quiz.length * .5, 2, 2];
+const max = [2, 3, 3, daten.quiz.length * .5, 2, 2];
 const gesamtMax = max.reduce((sum, p) => sum + p, 0);
 const grenzen = daten.grenzen;
-const schritte = ["1", "2a", "2b", "2c", "3a", "3b", "4a", "4b", "5", "6"];
-const gruppen = [0, 1, 1, 1, 2, 2, 3, 3, 4, 5];
-const teilpunkte = [2, 1, 1, 1, 3, 2, .5, .5, 2, 2];
+const schritte = ["1", "2a", "2b", "2c", "3a", "4a", "4b", "5", "6"];
+const gruppen = [0, 1, 1, 1, 2, 3, 3, 4, 5];
+const quizStart = schritte.indexOf("4a");
+const teilpunkte = [2, 1, 1, 1, 3, .5, .5, 2, 2];
 const abc = "ABCD";
 const konten = ["0500 GR", "0530 BVG", "0700 MA", "0840 FP", "0860 BM", "0870 BGA", "0890 GWG", "2600 VORST", "2800 BK", "2880 KA", "3000 EK", "4400 VE", "4800 UST", "6520 ABSA", "6540 ABGWG", "6800 BMK", "8010 SBK", "8020 GUV"];
 const kontenlink = '<a class="button-link" href="https://fpickelmann.github.io/BwR-Abfragen/Kontenplan.pdf" target="_blank" rel="noopener noreferrer">Kontenplan öffnen (PDF)</a>';
 const abschreibung = 799900;
 const erinnerung = 100;
-const tVorgabe = [
-  ["0840 FP", "Haben", "6520 ABSA", abschreibung, 0, "hv"],
-  ["0840 FP", "Haben", "8010 SBK", erinnerung, 2, "hv"],
-  ["6520 ABSA", "Soll", "0840 FP", abschreibung, 0, "sv"],
-  ["6520 ABSA", "Haben", "8020 GUV", abschreibung, 1, "hv"]
-];
 const muster3 = [
   ["Abschreibung", "6520 ABSA", "0840 FP", abschreibung],
   ["Abschluss Abschreibungskonto", "8020 GUV", "6520 ABSA", abschreibung],
   ["Abschluss Anlagenkonto", "8010 SBK", "0840 FP", erinnerung]
 ];
 const leer = () => ({s: "", h: "", sv: "", hv: ""});
-const tLeer = () => ({k: "", v: ""});
 const blank = () => ({
   rf: Array(4).fill(null), satz: "", betrag: "", zwei: leer(), drei: [leer()],
-  t: Array.from({length: 4}, () => []), summen: Array(4).fill(""), quiz: Array(daten.quiz.length).fill(null),
+  quiz: Array(daten.quiz.length).fill(null),
   fuenf: leer(), oral: Array(4).fill(null)
 });
 let a = blank(), view = -1, name = "", klasse = "", start = null, ende = null, bem = "", adjust = {};
@@ -316,7 +293,6 @@ const euro = n => n == null ? "—" : geld.format(n / 100);
 const prozent = n => n == null ? "—" : punkt.format(n) + " %";
 const esc = v => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const set = html => { app.innerHTML = html; app.querySelector("h1")?.focus({preventScroll: true}); };
-const tSeiten = [["0840 FP", "Soll"], ["0840 FP", "Haben"], ["6520 ABSA", "Soll"], ["6520 ABSA", "Haben"]];
 const antwort = v => v == null ? "—" : v ? "Richtig" : "Falsch";
 const erfuellt = v => v == null ? "—" : v ? "Erfüllt" : "Fehlt";
 const wert = (label, ist, soll, p, max, hinweis = "") => ({label, ist, soll, p, max, hinweis});
@@ -408,33 +384,6 @@ function buchungen3() {
     '<button class="buchung-hinzufuegen" data-act="hinzufuegen" aria-label="Buchungssatz hinzufügen">+ <span>Buchungssatz hinzufügen</span></button>';
 }
 
-function eigeneBuchungen() {
-  const entries = a.drei.filter(eingegeben);
-  return situation(entries.length ? '<ol class="vorbuchungen">' + entries.map(row => '<li>' + esc(zeigen(row)) + '</li>').join("") + '</ol>' :
-    '<p>Du hast in Aufgabe 3a noch keinen Buchungssatz eingetragen.</p>', "Deine Buchungssätze aus 3a");
-}
-
-function kontozeile(side, row, i) {
-  const key = "t." + side + "." + i;
-  return '<div class="t-buchung"><div class="buchungszeile">' + kontoFeld("Gegenkonto", key + ".k", row.k) +
-    feld("Betrag", key + ".v", row.v, "€") + '</div>' +
-    '<button class="t-entfernen" data-act="t-entfernen" data-side="' + side + '" data-i="' + i + '" aria-label="Buchungszeile ' + (i + 1) + ' entfernen">−</button></div>';
-}
-
-function kontenT() {
-  const seite = i => {
-    const [konto, label] = tSeiten[i];
-    const bestand = i === 0 ? '<p class="t-ab"><strong>AB</strong> <span>8.000,00 €</span></p>' : "";
-    const entries = a.t[i].map((row, j) => kontozeile(i, row, j)).join("");
-    return '<div class="t-seite"><div class="t-eintraege">' + bestand + entries +
-      '<button class="buchung-hinzufuegen t-plus" data-act="t-hinzufuegen" data-side="' + i + '" aria-label="Buchungszeile im ' + label + ' von ' + konto + ' hinzufügen">+</button>' +
-      '</div><div class="t-summe">' + feld("Summe " + label, "summen." + i, a.summen[i], "€") + '</div></div>';
-  };
-  const rahmen = (konto, index) => '<section class="t-konto" aria-label="T-Konto ' + konto + '"><div class="t-kopf"><span class="t-soll">Soll</span><strong>' +
-    konto + '</strong><span class="t-haben">Haben</span></div><div class="t-spalten">' + seite(index) + seite(index + 1) + '</div></section>';
-  return rahmen("0840 FP", 0) + rahmen("6520 ABSA", 2);
-}
-
 function oral() {
   return '<details class="oral"><summary>Lehrkraft · Erwartungshorizont und Bewertung</summary>' +
     daten.oral.map(([first, bold, end], i) => '<div class="ja-nein"><span>' + esc(first) + '<strong>' + esc(bold) + '</strong>' + esc(end) +
@@ -452,7 +401,6 @@ const screens = {
   "2b": () => anlage() + frage(daten.aufgabe2[1]) + werkzeuge(true, false) + feld("Abschreibungsbetrag für das erste Nutzungsjahr", "betrag", a.betrag, "€"),
   "2c": () => anlage() + frage(daten.aufgabe2[2]) + werkzeuge(false, true) + buchungszeile("zwei", a.zwei),
   "3a": () => fuhrpark() + frage(daten.aufgabe3a) + werkzeuge(true, true) + buchungen3(),
-  "3b": () => fuhrpark() + eigeneBuchungen() + frage(daten.aufgabe3b) + werkzeuge(false, true) + kontenT(),
   "5": () => quittung() + '<p class="klein">NIVO nutzt für diese GWG die Sofortabschreibung.</p>' + frage(daten.aufgabe5) + werkzeuge(true, true) + buchungszeile("fuenf", a.fuenf),
   "6": () => situation(esc(daten.situation6)) + frage(daten.aufgabe6) + muendlich + oral()
 };
@@ -479,9 +427,9 @@ function render(preserve = false) {
   }
   if (view === schritte.length) { ergebnis(); return; }
   const id = schritte[view], gruppe = gruppen[view];
-  const typ = id === "2c" ? "Buchung" : id === "3b" ? "Zuordnen" : typen[gruppe];
+  const typ = id === "2c" ? "Buchung" : typen[gruppe];
   const style = typ.toLowerCase();
-  const body = screens[id]?.() ?? quizScreen(view - 6);
+  const body = screens[id]?.() ?? quizScreen(view - quizStart);
   set('<section class="panel task ' + style + '"><div class="task-meta"><span class="nr" aria-label="Aufgabe ' + id + '">' +
     id + '</span><span class="typ ' + style + '">' + typ + '</span><span class="task-title">' + titel[gruppe] +
     '</span><span class="fortschritt klein">Aufgabe ' + (gruppe + 1) + ' von 6</span><span class="points klein">' + punkt.format(teilpunkte[view]) +
@@ -507,7 +455,6 @@ const reset = {
   "2b": () => { a.betrag = ""; },
   "2c": () => { a.zwei = leer(); },
   "3a": () => { a.drei = [leer()]; },
-  "3b": () => { a.t = blank().t; a.summen = blank().summen; },
   "5": () => { a.fuenf = leer(); },
   "6": () => { a.oral = blank().oral; }
 };
@@ -519,9 +466,8 @@ function fehlend(id) {
     case "2b": return cent(a.betrag) == null;
     case "2c": return !komplett(a.zwei);
     case "3a": return !a.drei.some(eingegeben) || a.drei.some(r => !komplett(r));
-    case "3b": return (!a.t.flat().length || a.t.flat().some(r => !r.k || cent(r.v) == null)) || a.summen.some(v => cent(v) == null);
     case "5": return !komplett(a.fuenf);
-    default: return a.quiz[view - 6] == null;
+    default: return a.quiz[view - quizStart] == null;
   }
 }
 
@@ -584,7 +530,7 @@ app.addEventListener("change", setzeFeld);
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
-  const {act, i: index, side, v} = b.dataset;
+  const {act, i: index, v} = b.dataset;
   const i = Number(index);
   switch (act) {
     case "next": return weiter(false);
@@ -592,7 +538,7 @@ app.addEventListener("click", e => {
     case "back": return navigation(-1);
     case "reset": {
       const undo = reset[schritte[view]];
-      if (undo) undo(); else a.quiz[view - 6] = null;
+      if (undo) undo(); else a.quiz[view - quizStart] = null;
       break;
     }
     case "beleg-oeffnen": return belegOeffnen(b);
@@ -603,17 +549,6 @@ app.addEventListener("click", e => {
       b.setAttribute("aria-pressed", String(zoomed));
       return;
     }
-    case "t-hinzufuegen": {
-      a.t[side].push(tLeer());
-      render();
-      app.querySelector('[data-field="t.' + side + '.' + (a.t[side].length - 1) + '.k"]').focus();
-      return;
-    }
-    case "t-entfernen":
-      a.t[side].splice(i, 1);
-      render();
-      app.querySelector('[data-act="t-hinzufuegen"][data-side="' + side + '"]').focus();
-      return;
     case "hinzufuegen":
       a.drei.push(leer());
       render();
@@ -696,28 +631,7 @@ function bewertung3() {
   const folge = valideFolge(rows[0]);
   const buchungen = muster3.flatMap(([label, s, h, n], i) => buchungsBewertung(label, rows[i], s, h, n, i === 1 ? folge : null));
   if (entries.length) buchungen.push(wert("Weitere eingetragene Buchungssätze", entries.map(zeigen).join(" | "), "Drei Buchungssätze", 0, 0, "Zusätzliche Buchungszeilen wurden in der automatischen Wertung nicht berücksichtigt."));
-  const rest = a.t.map(side => [...side]);
-  const transfer = tVorgabe.map(([konto, label, gegenkonto, n, source, field]) => {
-    const index = tSeiten.findIndex(([account, side]) => account === konto && side === label);
-    const entries = rest[index];
-    const own = cent(rows[source][field]);
-    const correct = entries.findIndex(r => r.k === gegenkonto && cent(r.v) === n);
-    const follow = correct < 0 && own != null ? entries.findIndex(r => r.k === gegenkonto && cent(r.v) === own) : -1;
-    const match = correct >= 0 ? correct : follow;
-    const fallback = entries.findIndex(r => r.k === gegenkonto);
-    const entry = match >= 0 ? entries.splice(match, 1)[0] : entries[fallback];
-    return wert("T-Konto " + konto + " · " + label, entry ? (entry.k || "—") + " · " + euro(cent(entry.v)) : "—",
-      gegenkonto + " · " + euro(n), match >= 0 ? .5 : 0, .5, follow >= 0 ? folgeHinweis : "");
-  });
-  const weitere = rest.flatMap((entries, i) => entries.map(r => tSeiten[i].join(" · ") +
-    " · " + (r.k || "—") + " · " + euro(cent(r.v))));
-  if (weitere.length) transfer.push(wert("Weitere Einträge in den T-Konten", weitere.join(" | "), "Vorgänge aus Aufgabe 3a", 0, 0));
-  return [
-    ...buchungen,
-    ...transfer,
-    wert("Kontensummen (Soll und Haben)", a.summen.map(v => euro(cent(v))).join(" / "),
-      "0840 FP: 8.000,00 € je Seite · 6520 ABSA: 7.999,00 € je Seite", 0, 0, "Kontrollangabe ohne eigenen Punkt.")
-  ];
+  return buchungen;
 }
 
 function bewerten() {
